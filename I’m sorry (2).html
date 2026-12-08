@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I’m sorry</title>
+<meta name="claude:search" content="An animated apology page. Tap an envelope to open a sorry letter, then answer with forgive or need time. Pink and plum colors with floating hearts.">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#3b1740;--paper:#fff7f9;--ink:#3b1740;--rose:#ff5c8a;--blush:#ffc2d4}
+*{box-sizing:inherit;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--paper);font-family:Nunito,sans-serif;display:grid;place-items:center;padding:20px;text-align:center;overflow-x:hidden}
+main{width:100%;max-width:420px;position:relative;z-index:1}
+h1{font:700 3rem/1.1 Caveat,cursive;margin-bottom:28px}
+button{font:700 1rem Nunito,sans-serif;border:0;border-radius:99px;padding:13px 22px;cursor:pointer;background:var(--rose);color:#2a0f2e}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#env{background:var(--blush);width:240px;height:160px;border-radius:12px;padding:0;position:relative;animation:beat 1.6s infinite}
+#env::before{content:"";position:absolute;inset:0;background:#ff9fbb;clip-path:polygon(0 0,100% 0,50% 62%)}
+#env span{position:absolute;left:50%;top:62%;transform:translate(-50%,-50%);font-size:3rem}
+#letter{background:var(--paper);color:var(--ink);border-radius:14px;padding:26px 22px;animation:rise .8s ease-out}
+#text{font:500 1.6rem/1.35 Caveat,cursive;min-height:11em;text-align:left;white-space:pre-line}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.soft{background:var(--blush)}
+#reply{margin-top:16px;font-weight:700}
+[hidden]{display:none!important}
+.teddy{font-size:6rem;line-height:1.2;margin-bottom:8px;transform-origin:50% 90%;animation:sway 2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+.heart{position:fixed;bottom:-40px;pointer-events:none;color:var(--rose);animation:float linear forwards}
+@keyframes beat{50%{transform:scale(1.06)}}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.9)}}
+@keyframes float{to{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.heart{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="teddy" role="img" aria-label="Teddy bear">🧸</div>
+  <section id="start">
+    <h1 id="hello"></h1>
+    <button id="env" aria-label="Open the letter"><span>💗</span></button>
+    <p style="margin-top:24px">Tap the envelope</p>
+  </section>
+  <section id="letter" hidden>
+    <p id="text"></p>
+    <div class="row" id="choices" hidden>
+      <button id="yes">I forgive you</button>
+      <button id="time" class="soft">I need some time</button>
+    </div>
+    <p id="reply" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+// ✏️ CHANGE THESE
+const HER_NAME = "Tiya";
+const YOUR_NAME = "Yours always";
+const MESSAGE = `Buddy, I’m really sorry for hurting you.
+
+You didn’t deserve to feel that way. I was wrong, and I want to do better, not just say it.
+
+You mean so much to me, my buddy.
+
+— ${YOUR_NAME} ❤️`;
+
+const $ = id => document.getElementById(id);
+$("hello").textContent = `Hey ${HER_NAME}, I have something to say`;
+
+function heart(){
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = Math.random() < .25 ? "🧸" : "♥";
+  h.style.left = Math.random()*95 + "vw";
+  h.style.fontSize = 14 + Math.random()*22 + "px";
+  h.style.animationDuration = 4 + Math.random()*4 + "s";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 8000);
+}
+setInterval(heart, 700);
+
+$("env").onclick = () => {
+  $("start").hidden = true;
+  $("letter").hidden = false;
+  const chars = Array.from(MESSAGE);
+  let i = 0;
+  const t = setInterval(() => {
+    $("text").textContent += chars[i++];
+    if (i >= chars.length) { clearInterval(t); $("choices").hidden = false; }
+  }, 40);
+};
+$("yes").onclick = () => {
+  $("choices").hidden = true;
+  $("reply").textContent = "Thank you 🥰 I’ll show you I mean it. Your favourite treat is on me!";
+  for (let i = 0; i < 60; i++) setTimeout(heart, i*50);
+};
+$("time").onclick = () => {
+  $("reply").textContent = "That’s okay. Take all the time you need. I’m here when you’re ready. 🤍";
+};
+</script>
+</body>
+</html>
