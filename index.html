@@ -6,6 +6,7 @@
 <title>Merry Christmas, Tiya</title>
 <meta name="claude:search" content="An animated Merry Christmas experience. A sealed envelope opens and unfolds into a gold-trimmed letter from Santa, then four gift boxes open to reveal a teddy bear, chocolate, cake or love. Snowy night sky with moon, aurora and glowing lights.">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--red:#d62839;--gold:#ffd166;--ink:#4a1020;--paper:#fff8ee}
 *{box-sizing:inherit;margin:0}
@@ -236,9 +237,12 @@ input.ln{width:100%;border-radius:12px;border:0;padding:12px;font:1rem Nunito,sa
 <script>
 // ✏️ CHANGE THESE
 const NAME = "Tiya";
-const HIS_EMAIL = "";
-const LN = () => { const l = document.getElementById("line").value.trim(); return l ? `\nMy message for you: ${l}` : ""; }; // his email address, e.g. "name@gmail.com"
+const EMAILJS_SERVICE_ID = "service_g2sp6c9";
+const EMAILJS_TEMPLATE_ID = "template_g3bcd15";
+const EMAILJS_PUBLIC_KEY = "kkoQM5JLiFJdrkOan";
+const LN = () => { const l = document.getElementById("line").value.trim(); return l ? `\nMy message for you: ${l}` : ""; };
 const MESSAGE = `Ho ho ho! 🎅\nMerry Christmas, ${NAME}!\n\nSanta heard you were an angel this year, and someone very special asked me to bring you a gift.\n\nOpen the one you like best!`;
+if (window.emailjs) emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
 
 const $ = id => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -382,19 +386,77 @@ $("copy2").onclick = () => {
   $("err2").textContent = ""; sparkle();
   copyText(`Merry Christmas! 🎅 I chose: Love ❤️\nMy message for you: ${l}`, $("ok2"));
 };
+function sendViaEmailJS(btn, statusEl, params) {
+  if (!window.emailjs) {
+    statusEl.style.color = "var(--gold)";
+    statusEl.textContent = "EmailJS failed to load. Check your internet or use Copy message 📋";
+    return;
+  }
+  if (btn.dataset.sending === "1") return;
+  const origText = btn.textContent;
+  btn.dataset.sending = "1";
+  btn.style.pointerEvents = "none";
+  btn.textContent = "Sending... ✉️";
+  statusEl.style.color = "#ffe9a8";
+  statusEl.textContent = "Sending your message to him...";
+  emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, params).then(
+    () => {
+      statusEl.style.color = "#9dffb0";
+      statusEl.textContent = "Sent! ✅ He will read it soon 💌";
+      btn.textContent = "Sent ✅";
+      sparkle();
+      burst(["💌", "✨", "💗"]);
+    },
+    err => {
+      console.error("EmailJS error:", err);
+      const detail = err && (err.text || err.message || err.status) ? ` (${err.text || err.message || err.status})` : "";
+      statusEl.style.color = "var(--gold)";
+      statusEl.textContent = `Couldn't send email${detail}. Please try Copy message 📋`;
+      btn.textContent = origText;
+    }
+  ).finally(() => {
+    btn.dataset.sending = "0";
+    btn.style.pointerEvents = "";
+  });
+}
 $("mail2").onclick = e => {
+  e.preventDefault();
   const l = $("line2").value.trim();
-  if (!l) { e.preventDefault(); $("err2").textContent = "Please write one line for him 💌"; return; }
+  if (!l) { $("err2").textContent = "Please write one line for him 💌"; return; }
   $("err2").textContent = "";
-  $("mail2").href = "mailto:" + HIS_EMAIL + "?subject=" + encodeURIComponent("Merry Christmas! A line for you 🎅") + "&body=" + encodeURIComponent(`I chose: Love ❤️\nMy message for you: ${l}`);
-  sparkle();
+  const title = "Merry Christmas! A line for you 🎅";
+  sendViaEmailJS($("mail2"), $("ok2"), {
+    name: NAME,
+    from_name: NAME,
+    title,
+    subject: title,
+    gift: "Love ❤️",
+    address: "N/A (chose Love)",
+    line: l,
+    message: `I chose: Love ❤️\nMy message for you: ${l}`
+  });
 };
 $("mail").onclick = e => {
+  e.preventDefault();
   const a = $("addr").value.trim();
-  if (a.length < 6) { e.preventDefault(); $("err").textContent = "Please type your full address so Santa can find you 🎄"; return; }
+  if (a.length < 6) {
+    $("ok").style.color = "var(--gold)";
+    $("ok").textContent = "Please type your full address so Santa can find you 🎄";
+    return;
+  }
   $("err").textContent = "";
-  $("mail").href = "mailto:" + HIS_EMAIL + "?subject=" + encodeURIComponent("Merry Christmas! My gift choice 🎅") + "&body=" + encodeURIComponent(`I chose: ${gift}\nMy address: ${a}${LN()}`);
-  sparkle();
+  const l = $("line").value.trim();
+  const title = "Merry Christmas! My gift choice 🎅";
+  sendViaEmailJS($("mail"), $("ok"), {
+    name: NAME,
+    from_name: NAME,
+    title,
+    subject: title,
+    gift,
+    address: a,
+    line: l,
+    message: `I chose: ${gift}\nMy address: ${a}${LN()}`
+  });
 };
 </script>
 </body>
